@@ -11,7 +11,7 @@ jobs:
 
     steps:
       - name: 1. Скачать файлы репозитория
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
 
       - name: 2. Установить k6 на облачный сервер
         uses: grafana/setup-k6-action@v1
@@ -60,7 +60,7 @@ jobs:
 
       - name: 5. Прикрепить файл отчёта taxi-report.json
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: taxi-k6-report
           path: taxi-report.json
