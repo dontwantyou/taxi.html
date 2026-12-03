@@ -2,123 +2,30 @@
 <html lang="ru">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Калькулятор стоимости поездки на такси</title>
+  <title>Калькулятор такси</title>
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-      background: linear-gradient(135deg, #1e293b 0%, #334155 100%);
-      min-height: 100vh;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
-    }
-    .card {
-      background: #fff;
-      border-radius: 16px;
-      box-shadow: 0 20px 50px rgba(0,0,0,0.4);
-      padding: 32px;
-      max-width: 480px;
-      width: 100%;
-    }
-    h1 { font-size: 22px; color: #0f172a; margin-bottom: 6px; }
-    .subtitle { color: #6b7280; font-size: 13px; margin-bottom: 22px; }
-    label {
-      display: block; font-size: 13px; color: #374151;
-      margin-bottom: 6px; margin-top: 14px; font-weight: 500;
-    }
-    input {
-      width: 100%; padding: 10px 12px;
-      border: 1.5px solid #d1d5db; border-radius: 8px;
-      font-size: 15px; transition: border-color 0.2s;
-    }
-    input:focus { outline: none; border-color: #eab308; }
-    .row { display: flex; gap: 12px; }
-    .row > div { flex: 1; }
-    button {
-      width: 100%; margin-top: 22px; padding: 12px;
-      background: #eab308; color: #0f172a; border: none;
-      border-radius: 8px; font-size: 15px; font-weight: 700;
-      cursor: pointer; transition: background 0.2s;
-    }
-    button:hover { background: #ca8a04; }
-    .result {
-      margin-top: 20px; padding: 16px; border-radius: 10px;
-      background: #fefce8; border-left: 4px solid #eab308;
-      display: none;
-    }
-    .result.show { display: block; }
-    .result-title {
-      font-size: 12px; color: #713f12; font-weight: 600;
-      margin-bottom: 4px; text-transform: uppercase; letter-spacing: 0.5px;
-    }
-    .result-value { font-size: 28px; font-weight: 700; color: #422006; }
-    .result-detail { font-size: 13px; color: #713f12; margin-top: 8px; line-height: 1.6; }
-    .note { margin-top: 16px; font-size: 11px; color: #9ca3af; text-align: center; }
+    body { font-family: sans-serif; padding: 20px; background: #f0f0f0; }
+    .card { background: white; padding: 20px; border-radius: 10px; max-width: 400px; margin: auto; }
+    input { display: block; width: 100%; margin-bottom: 10px; padding: 8px; }
+    button { padding: 10px; width: 100%; background: #eab308; border: none; cursor: pointer; font-weight: bold; }
+    #result { margin-top: 15px; font-weight: bold; display: none; }
   </style>
 </head>
 <body>
   <div class="card">
-    <h1>Калькулятор стоимости поездки на такси</h1>
-    <p class="subtitle">Оцените итоговую стоимость с учётом ожидания и чаевых</p>
-
-    <label for="distance">Расстояние поездки (км)</label>
-    <input type="number" id="distance" placeholder="Например, 8.5" min="0" step="0.1">
-
-    <label for="pricePerKm">Тариф за километр (руб.)</label>
-    <input type="number" id="pricePerKm" placeholder="25" min="0" step="0.5" value="25">
-
-    <div class="row">
-      <div>
-        <label for="waitTime">Ожидание (мин)</label>
-        <input type="number" id="waitTime" placeholder="0" min="0" step="0.5" value="0">
-      </div>
-      <div>
-        <label for="waitPrice">руб./мин ожидания</label>
-        <input type="number" id="waitPrice" placeholder="5" min="0" step="0.5" value="5">
-      </div>
-    </div>
-
-    <label for="tipPercent">Чаевые (%)</label>
-    <input type="number" id="tipPercent" placeholder="0" min="0" max="50" step="1" value="0">
-
-    <button onclick="calculate()">Рассчитать стоимость поездки</button>
-
-    <div class="result" id="result">
-      <div class="result-title">Итого к оплате</div>
-      <div class="result-value" id="totalCost">—</div>
-      <div class="result-detail" id="detail"></div>
-    </div>
-
-    <div class="note">Формула: расстояние × тариф + ожидание × цена/мин + чаевые</div>
+    <h1>Калькулятор такси</h1>
+    <input type="number" id="distance" placeholder="Расстояние (км)">
+    <input type="number" id="price" placeholder="Цена за км" value="25">
+    <button onclick="calc()">Рассчитать</button>
+    <div id="result"></div>
   </div>
 
   <script>
-    function calculate() {
-      const distance = parseFloat(document.getElementById('distance').value);
-      const pricePerKm = parseFloat(document.getElementById('pricePerKm').value);
-      const waitTime = parseFloat(document.getElementById('waitTime').value) || 0;
-      const waitPrice = parseFloat(document.getElementById('waitPrice').value) || 0;
-      const tipPercent = parseFloat(document.getElementById('tipPercent').value) || 0;
-
-      if (!distance || distance <= 0 || !pricePerKm || pricePerKm <= 0) {
-        alert('Укажите расстояние и тариф корректными числами больше нуля.');
-        return;
-      }
-
-      const rideCost = distance * pricePerKm;
-      const waitCost = waitTime * waitPrice;
-      const subtotal = rideCost + waitCost;
-      const tip = subtotal * tipPercent / 100;
-      const total = subtotal + tip;
-
-      document.getElementById('totalCost').textContent = total.toFixed(2) + ' ₽';
-      document.getElementById('detail').textContent =
-        'Поездка: ' + rideCost.toFixed(2) + ' ₽ · Ожидание: ' +
-        waitCost.toFixed(2) + ' ₽ · Чаевые: ' + tip.toFixed(2) + ' ₽';
-      document.getElementById('result').classList.add('show');
+    function calc() {
+      const d = parseFloat(document.getElementById('distance').value) || 0;
+      const p = parseFloat(document.getElementById('price').value) || 0;
+      document.getElementById('result').style.display = 'block';
+      document.getElementById('result').innerText = 'Итого: ' + (d * p) + ' руб.';
     }
   </script>
 </body>
