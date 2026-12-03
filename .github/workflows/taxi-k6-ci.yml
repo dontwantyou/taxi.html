@@ -11,7 +11,7 @@ jobs:
 
     steps:
       - name: 1. Скачать файлы репозитория
-        uses: actions/checkout@v6
+        uses: actions/checkout@v4
 
       - name: 2. Установить k6 на облачный сервер
         uses: grafana/setup-k6-action@v1
@@ -27,6 +27,9 @@ jobs:
         run: |
           node -e '
             const fs = require("fs");
+            if (!fs.existsSync("taxi-report.json")) {
+              console.log("Отчет не найден"); process.exit(0);
+            }
             const data = JSON.parse(fs.readFileSync("taxi-report.json", "utf8"));
             const m = data.metrics || {};
             const g = (k) => (m[k] && m[k].values) ? m[k].values : (m[k] || {});
@@ -42,7 +45,7 @@ jobs:
             }
             const total = passes + fails;
             const rate = total ? ((passes / total) * 100).toFixed(1) : "0.0";
-            const status = process.env.K6_OUTCOME === "success" && fails === 0 && total > 0 ? "PASSED" : "FAILED";
+            const status = process.env.K6_OUTCOME === "success" && fails === 0 && total > 0 ? "PASSED ✅" : "FAILED ❌";
             const report = [
               "## Итоговый отчёт тестирования k6 (такси)",
               "",
@@ -60,7 +63,7 @@ jobs:
 
       - name: 5. Прикрепить файл отчёта taxi-report.json
         if: always()
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@v4
         with:
           name: taxi-k6-report
           path: taxi-report.json
